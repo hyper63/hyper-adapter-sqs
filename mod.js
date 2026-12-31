@@ -90,7 +90,7 @@ export default function sqsAdapter(svcName, options = {}) {
       of(prevLoad)
         .map(defaultTo({}))
         .chain((env) =>
-          notIsNull(svcName)
+          validateServiceName(svcName)
             .map(setNameOn(env))
         )
         .map(setOptions)
@@ -115,8 +115,21 @@ export default function sqsAdapter(svcName, options = {}) {
   })
 }
 
-function notIsNull(s) {
-  return isNil(s) ? Left({ message: 'SQS Service Name: can not be null!' }) : Right(s)
+function validateServiceName(name) {
+  if (isNil(name)) return Left({ message: 'SQS Service Name: can not be null!' })
+
+  if (typeof name !== 'string' || name.length < 3 || `hyper-queue-${name}`.length > 63) {
+    return Left({ message: 'SQS Service Name: expected 3 to 51 characters' })
+  }
+
+  const label = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/
+  if (
+    !name.split('.').every((part) => label.test(part)) || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(name)
+  ) {
+    return Left({ message: 'SQS Service Name: invalid S3 bucket name' })
+  }
+
+  return Right(name)
 }
 
 function redact(keys, obj) {

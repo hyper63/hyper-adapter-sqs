@@ -7,6 +7,41 @@ const { test } = Deno
 // TODO: probably a better way to do this
 console.log = () => {}
 
+test('service name validation before AWS setup', () => {
+  const maxLength = 63 - 'hyper-queue-'.length
+  for (const name of ['a01', 'a--b.c3', 'a'.repeat(maxLength)]) {
+    const result = createFactory(name).load()
+    assertEquals(result.name, name)
+    assert(result.factory)
+  }
+
+  for (
+    const name of [
+      '',
+      'ab',
+      'a'.repeat(maxLength + 1),
+      'ABC',
+      'a_b',
+      'a..b',
+      'a-.b',
+      'a.-b',
+      '.abc',
+      'abc.',
+      '-abc',
+      'abc-',
+      'a b',
+      '198.51.100.24',
+      123,
+    ]
+  ) {
+    const result = createFactory(name).load()
+    assert(result.message, String(name))
+    assertEquals(result.factory, undefined)
+  }
+
+  assertEquals(createFactory(null).load().message, 'SQS Service Name: can not be null!')
+})
+
 test('mod', async (t) => {
   await t.step('should be a valid schema', () => {
     const factory = createFactory('foo')

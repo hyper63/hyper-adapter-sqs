@@ -31,7 +31,7 @@ import { default as sqs } from 'https://x.nest.land/hyper-adapter-sqs@0.1.4/mod.
 export default {
   app: opine,
   adapter: [
-    { port: 'queue', plugins: [sqs('UNIQUE_NAME')] },
+    { port: 'queue', plugins: [sqs('my-queue')] },
   ],
 }
 ```
@@ -58,9 +58,9 @@ AWS_REGION=XXXXX
 
 Then when you configure the hyper service, you can setup the sqs adapter like:
 
-> The unique name is an alphanumeric string that contains identifing information, this will enable
-> you to identify the bucket and queue which will be prefixed by 'hyper-queue-' and whatever name
-> you provide.
+> Use 3 to 51 characters for the service name. The adapter adds the `hyper-queue-` prefix. Use
+> lowercase letters, digits and hyphens in each dot-separated label. Start and end each label with a
+> letter or digit, and avoid names formatted as an IPv4 address.
 
 `hyper.config.js`
 
@@ -70,7 +70,7 @@ import { default as sqs } from 'https://x.nest.land/hyper-adapter-sqs@0.1.4/mod.
 export default {
   app: opine,
   adapter: [
-    { port: 'queue', plugins: [sqs('UNIQUE_NAME')] },
+    { port: 'queue', plugins: [sqs('my-queue')] },
   ],
 }
 ```
